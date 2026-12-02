@@ -82,7 +82,9 @@ def compute_climatology(
         # aerosol filtering
         # ------------------------------------------------------------------
         if aerosols_only:
-            mask = (ds.retrieval_scene <= 1) & (ds.cloud_amount == 0)
+            mask = (ds.retrieval_scene <= 1) & (
+                (ds.cloud_amount == 0) | ds.cloud_amount.isnull()
+            )
             ds = ds.where(mask, drop=False)
 
         # ------------------------------------------------------------------
