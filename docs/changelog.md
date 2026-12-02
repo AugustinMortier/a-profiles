@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.1
+Dec 2, 2026
+
+- Fix climatology aerosol filtering when cloud amount is missing, including CL61 data.
+
 ## 0.17.0
 Nov 18, 2026
 
