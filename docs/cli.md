@@ -151,6 +151,9 @@ apro l2b --help
 
 ### `climatology` command
 
+The aerosol filter includes profiles with `retrieval_scene <= 1` when
+`cloud_amount` is zero or missing.
+
 ``` bash
 apro climatology --help
                                                                                                                                
