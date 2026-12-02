@@ -56,7 +56,7 @@ def compute_climatology(
         vars = (
             season_variables
             + all_variables
-            + ["retrieval_scene", "cloud_amount", "scene"]
+            + ["retrieval_scene", "cloud_amount", "scene", "mec"]
         )
 
         # ------------------------------------------------------------------
@@ -73,10 +73,12 @@ def compute_climatology(
             coords="minimal",
             combine="nested",
             compat="override",
-            drop_variables=["mec"],
         )[vars].load()
 
         ds = ds.sortby("time").drop_duplicates("time", keep="last")
+
+        daily_mec = ds.mec.resample(time="D").first(keep_attrs=True)
+        ds = ds.drop_vars("mec")
 
         # ------------------------------------------------------------------
         # aerosol filtering
@@ -99,6 +101,7 @@ def compute_climatology(
         }
 
         new_daily["n_profiles"] = n_profiles
+        new_daily["mec"] = daily_mec
         new_daily = new_daily.compute()
 
         # ------------------------------------------------------------------

@@ -153,6 +153,8 @@ apro l2b --help
 
 The aerosol filter includes profiles with `retrieval_scene <= 1` when
 `cloud_amount` is zero or missing.
+Daily climatology files also contain the input `mec` values for each aerosol
+type, independently of the aerosol filter.
 
 ``` bash
 apro climatology --help
