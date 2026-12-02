@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.2
+Dec 2, 2026
+
+- Include daily mass to extinction coefficients by aerosol type in climatology files.
+
 ## 0.17.1
 Dec 2, 2026
 
