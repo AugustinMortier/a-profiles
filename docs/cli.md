@@ -155,6 +155,9 @@ The aerosol filter includes profiles with `retrieval_scene <= 1` when
 `cloud_amount` is zero or missing.
 Daily climatology files also contain the input `mec` values for each aerosol
 type, independently of the aerosol filter.
+New days are merged into the existing climatology file. Use `--rebuild` to
+rewrite it from scratch from all available daily AP files (`--n-days` is then
+ignored).
 
 ``` bash
 apro climatology --help
@@ -167,6 +170,9 @@ apro climatology --help
 ╭─ Options ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ --n-days                                     INTEGER               📅 Number of days to be included in the climatology.     │
 │                                                                    [default: 90]                                            │
+│ --rebuild            --no-rebuild                                  ♻️ Rewrite the climatology from scratch using all         │
+│                                                                    available days (N_DAYS is ignored).                      │
+│                                                                    [default: no-rebuild]                                    │
 │ --multiprocessing    --no-multiprocessing                          🚀 Use multiprocessing mode.                             │
 │                                                                    [default: no-multiprocessing]                            │
 │ --workers                                    INTEGER RANGE [x>=1]  👷 Number of workers (NSLOTS, if multiprocessing mode i… │

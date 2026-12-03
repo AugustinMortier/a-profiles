@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.4
+Dec 3, 2026
+
+- Add `--rebuild` option to the `climatology` CLI command to rewrite the climatology from scratch using all available days.
+
 ## 0.17.3
 Dec 3, 2026
 

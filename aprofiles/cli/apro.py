@@ -196,6 +196,10 @@ def run(
 @app.command()
 def climatology(
     n_days: int = typer.Option(90, help="📅 Number of days to be included in the climatology."),
+    rebuild: bool = typer.Option(
+        False,
+        help="♻️ Rewrite the climatology from scratch using all available days (N_DAYS is ignored).",
+    ),
     multiprocessing: bool = typer.Option(False, help="🚀 Use multiprocessing mode."),
     workers: int = typer.Option(
         2,
@@ -269,7 +273,8 @@ def climatology(
                         season_variables=["extinction"],
                         all_variables=["aod", "lidar_ratio"],
                         aerosols_only=True,
-                        n_days=n_days
+                        n_days=n_days,
+                        rebuild=rebuild,
                     )
                     for station_id in stations_id
                 ]
@@ -286,7 +291,8 @@ def climatology(
                 season_variables=["extinction"],
                 all_variables=["aod", "lidar_ratio"],
                 aerosols_only=True,
-                n_days=n_days
+                n_days=n_days,
+                rebuild=rebuild,
             )
 
 @app.command()
