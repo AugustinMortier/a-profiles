@@ -1068,7 +1068,10 @@ required extras:</p>
 <p>The aerosol filter includes profiles with <code>retrieval_scene &lt;= 1</code> when
 <code>cloud_amount</code> is zero or missing.
 Daily climatology files also contain the input <code>mec</code> values for each aerosol
-type, independently of the aerosol filter.</p>
+type, independently of the aerosol filter.
+New days are merged into the existing climatology file. Use <code>--rebuild</code> to
+rewrite it from scratch from all available daily AP files (<code>--n-days</code> is then
+ignored).</p>
 <div class="highlight"><pre><span></span><code>apro<span class="w"> </span>climatology<span class="w"> </span>--help
 
 <span class="w"> </span>Usage:<span class="w"> </span>apro<span class="w"> </span>climatology<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w">                                                                                             </span>
@@ -1079,6 +1082,9 @@ type, independently of the aerosol filter.</p>
 ╭─<span class="w"> </span>Options<span class="w"> </span>───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │<span class="w"> </span>--n-days<span class="w">                                     </span>INTEGER<span class="w">               </span>📅<span class="w"> </span>Number<span class="w"> </span>of<span class="w"> </span>days<span class="w"> </span>to<span class="w"> </span>be<span class="w"> </span>included<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>climatology.<span class="w">     </span>│
 │<span class="w">                                                                    </span><span class="o">[</span>default:<span class="w"> </span><span class="m">90</span><span class="o">]</span><span class="w">                                            </span>│
+│<span class="w"> </span>--rebuild<span class="w">            </span>--no-rebuild<span class="w">                                  </span>♻️<span class="w"> </span>Rewrite<span class="w"> </span>the<span class="w"> </span>climatology<span class="w"> </span>from<span class="w"> </span>scratch<span class="w"> </span>using<span class="w"> </span>all<span class="w">         </span>│
+│<span class="w">                                                                    </span>available<span class="w"> </span>days<span class="w"> </span><span class="o">(</span>N_DAYS<span class="w"> </span>is<span class="w"> </span>ignored<span class="o">)</span>.<span class="w">                      </span>│
+│<span class="w">                                                                    </span><span class="o">[</span>default:<span class="w"> </span>no-rebuild<span class="o">]</span><span class="w">                                    </span>│
 │<span class="w"> </span>--multiprocessing<span class="w">    </span>--no-multiprocessing<span class="w">                          </span>🚀<span class="w"> </span>Use<span class="w"> </span>multiprocessing<span class="w"> </span>mode.<span class="w">                             </span>│
 │<span class="w">                                                                    </span><span class="o">[</span>default:<span class="w"> </span>no-multiprocessing<span class="o">]</span><span class="w">                            </span>│
 │<span class="w"> </span>--workers<span class="w">                                    </span>INTEGER<span class="w"> </span>RANGE<span class="w"> </span><span class="o">[</span>x&gt;<span class="o">=</span><span class="m">1</span><span class="o">]</span><span class="w">  </span>👷<span class="w"> </span>Number<span class="w"> </span>of<span class="w"> </span>workers<span class="w"> </span><span class="o">(</span>NSLOTS,<span class="w"> </span><span class="k">if</span><span class="w"> </span>multiprocessing<span class="w"> </span>mode<span class="w"> </span>i…<span class="w"> </span>│
