@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.3
+Dec 3, 2026
+
+- Use a common vertical grid in climatology computation: altitudes are rounded and snapped onto the grid of the first available day, avoiding duplicated levels caused by precision errors (e.g. CL61 data).
+
 ## 0.17.2
 Dec 2, 2026
 
