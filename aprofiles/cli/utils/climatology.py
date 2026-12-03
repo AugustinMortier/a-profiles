@@ -12,6 +12,8 @@ import xarray as xr
 ALTITUDE_DECIMALS = 2
 # levels closer than this fraction of the vertical step are considered identical
 ALTITUDE_REL_TOL = 0.1
+# number of daily files loaded at once when rebuilding the climatology
+REBUILD_BATCH_SIZE = 30
 
 
 def _dedupe_levels(altitude, rel_tol=ALTITUDE_REL_TOL):
@@ -88,6 +90,48 @@ def regularize_altitude(
     return ds
 
 
+def _daily_means(files, vars, preprocess, aerosols_only):
+    """Daily means (and number of profiles) computed from raw AP files."""
+    with xr.open_mfdataset(
+        files,
+        parallel=False,
+        decode_times=True,
+        chunks=-1,
+        concat_dim="time",
+        join="outer",
+        data_vars=vars,
+        coords="minimal",
+        combine="nested",
+        compat="override",
+        preprocess=preprocess,
+    ) as raw:
+        ds = raw[vars].load()
+
+    ds = ds.sortby("time").drop_duplicates("time", keep="last")
+
+    daily_mec = ds.mec.resample(time="D").first(keep_attrs=True)
+    ds = ds.drop_vars("mec")
+
+    # aerosol filtering
+    if aerosols_only:
+        mask = (ds.retrieval_scene <= 1) & (
+            (ds.cloud_amount == 0) | ds.cloud_amount.isnull()
+        )
+        ds = ds.where(mask, drop=False)
+
+    daily = ds.resample(time="D").mean(skipna=True)
+
+    n_profiles = ds.scene.resample(time="D").count().fillna(0).astype(np.int32)
+    n_profiles.attrs = {
+        "long_name": "Number of profiles",
+        "description": "Number of profiles used to compute the daily mean",
+    }
+
+    daily["n_profiles"] = n_profiles
+    daily["mec"] = daily_mec
+    return daily.compute()
+
+
 def compute_climatology(
     path_in,
     path_out,
@@ -96,6 +140,7 @@ def compute_climatology(
     all_variables,
     aerosols_only,
     n_days,
+    rebuild=False,
 ):
     # ------------------------------------------------------------------
     # paths
@@ -104,12 +149,14 @@ def compute_climatology(
     clim_path.mkdir(parents=True, exist_ok=True)
 
     clim_file = clim_path / f"AP_{station_id}_clim.nc"
+    # when rebuilding, the existing climatology is neither used as reference nor merged
+    use_existing = clim_file.exists() and not rebuild
 
     # ------------------------------------------------------------------
-    # discover recent files
+    # discover files (all available ones when rebuilding)
     # ------------------------------------------------------------------
     cutoff_dt = datetime.today() - timedelta(days=n_days)
-    cutoff = cutoff_dt.strftime("%Y%m%d")
+    cutoff = "" if rebuild else cutoff_dt.strftime("%Y%m%d")
 
     station_files = []
 
@@ -142,60 +189,31 @@ def compute_climatology(
         # ------------------------------------------------------------------
         # reference vertical grid: first available day (rounded altitudes)
         # ------------------------------------------------------------------
-        ref_files = ([clim_file] if clim_file.exists() else []) + station_files
+        ref_files = ([clim_file] if use_existing else []) + station_files
         ref_altitude = get_reference_altitude(ref_files)
         snap_altitude = partial(regularize_altitude, ref_altitude=ref_altitude)
 
         # ------------------------------------------------------------------
-        # load raw profiles
-        # ------------------------------------------------------------------
-        ds = xr.open_mfdataset(
-            station_files,
-            parallel=False,
-            decode_times=True,
-            chunks=-1,
-            concat_dim="time",
-            join="outer",
-            data_vars=vars,
-            coords="minimal",
-            combine="nested",
-            compat="override",
-            preprocess=snap_altitude,
-        )[vars].load()
-
-        ds = ds.sortby("time").drop_duplicates("time", keep="last")
-
-        daily_mec = ds.mec.resample(time="D").first(keep_attrs=True)
-        ds = ds.drop_vars("mec")
-
-        # ------------------------------------------------------------------
-        # aerosol filtering
-        # ------------------------------------------------------------------
-        if aerosols_only:
-            mask = (ds.retrieval_scene <= 1) & (
-                (ds.cloud_amount == 0) | ds.cloud_amount.isnull()
-            )
-            ds = ds.where(mask, drop=False)
-
-        # ------------------------------------------------------------------
         # build NEW daily climatology (from raw data only)
+        # rebuilding may involve years of data: process files in batches
         # ------------------------------------------------------------------
-        new_daily = ds.resample(time="D").mean(skipna=True)
-
-        n_profiles = ds.scene.resample(time="D").count().fillna(0).astype(np.int32)
-        n_profiles.attrs = {
-            "long_name": "Number of profiles",
-            "description": "Number of profiles used to compute the daily mean",
-        }
-
-        new_daily["n_profiles"] = n_profiles
-        new_daily["mec"] = daily_mec
-        new_daily = new_daily.compute()
+        batch_size = REBUILD_BATCH_SIZE if rebuild else len(station_files)
+        new_daily = xr.concat(
+            [
+                _daily_means(
+                    station_files[i : i + batch_size], vars, snap_altitude, aerosols_only
+                )
+                for i in range(0, len(station_files), batch_size)
+            ],
+            dim="time",
+            join="outer",
+        )
+        new_daily = new_daily.sortby("time").drop_duplicates("time", keep="last")
 
         # ------------------------------------------------------------------
         # merge with existing climatology (if any)
         # ------------------------------------------------------------------
-        if clim_file.exists():
+        if use_existing:
             with xr.open_dataset(clim_file) as old_daily:
                 old_daily = snap_altitude(old_daily.load())
 
@@ -216,7 +234,6 @@ def compute_climatology(
         # ------------------------------------------------------------------
         Dds.to_netcdf(clim_file)
         # close datasets
-        ds.close()
         Dds.close()
 
     except Exception as e:

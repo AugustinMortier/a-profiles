@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import xarray as xr
 
+from aprofiles.cli.utils import climatology
 from aprofiles.cli.utils.climatology import compute_climatology
 
 
@@ -85,3 +86,42 @@ def test_daily_mec_is_independent_of_filter_and_merges_with_existing_climatology
         )
         assert result.mec.attrs["units"] == "m2.g-1"
         np.testing.assert_array_equal(result.n_profiles.values, [0, 0, 0])
+
+
+def test_rebuild_uses_all_days_and_ignores_existing_climatology(tmp_path, monkeypatch):
+    station_id = "0-620-3704-5480-C"
+    today = datetime.today().date()
+    old_day = today - timedelta(days=400)
+    for date, altitude in [(old_day, 100.0), (today, 100.004)]:
+        times = np.datetime64(date, "ns") + np.arange(2) * np.timedelta64(1, "h")
+        xr.Dataset(
+            {
+                "extinction": (("time", "altitude"), [[2.0], [4.0]]),
+                "aod": ("time", [2.0, 4.0]),
+                "lidar_ratio": ("time", [2.0, 4.0]),
+                "retrieval_scene": ("time", [0, 0]),
+                "cloud_amount": ("time", [0.0, 0.0]),
+                "scene": ("time", [0, 0]),
+                "mec": ("aer_type", [1.0]),
+            },
+            coords={"time": times, "altitude": [altitude]},
+        ).to_netcdf(tmp_path / f"AP_{station_id}-{date}.nc")
+
+    clim_file = tmp_path / "climato" / f"AP_{station_id}_clim.nc"
+    clim_file.parent.mkdir()
+    xr.Dataset(
+        {"extinction": (("time", "altitude"), [[9.0]])},
+        coords={"time": [np.datetime64("2000-01-01", "ns")], "altitude": [100.004]},
+    ).to_netcdf(clim_file)
+
+    # one file per batch
+    monkeypatch.setattr(climatology, "REBUILD_BATCH_SIZE", 1)
+    compute_climatology(
+        tmp_path, tmp_path, station_id, ["extinction"], ["aod", "lidar_ratio"], True, 90,
+        rebuild=True,
+    )
+
+    with xr.open_dataset(clim_file) as result:
+        assert [str(t)[:10] for t in result.time.values] == [str(old_day), str(today)]
+        assert result.altitude.values.tolist() == [100.0]
+        np.testing.assert_allclose(result.extinction.values, [[3.0], [3.0]])
