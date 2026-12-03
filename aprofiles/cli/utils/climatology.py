@@ -2,10 +2,90 @@
 # @desc A-Profiles - Code for creating climatology json file to be used in V-Profiles
 
 from datetime import datetime, timedelta
+from functools import partial
 from pathlib import Path
 import os
 import numpy as np
 import xarray as xr
+
+
+ALTITUDE_DECIMALS = 2
+# levels closer than this fraction of the vertical step are considered identical
+ALTITUDE_REL_TOL = 0.1
+
+
+def _dedupe_levels(altitude, rel_tol=ALTITUDE_REL_TOL):
+    """Drop levels lying within the tolerance of the previously kept level."""
+    altitude = np.unique(np.asarray(altitude, dtype=float))
+    if altitude.size < 2:
+        return altitude
+    # the vertical step dominates the spacing; near-duplicates are much smaller
+    tol = rel_tol * np.max(np.diff(altitude))
+    kept = [altitude[0]]
+    for z in altitude[1:]:
+        if z - kept[-1] > tol:
+            kept.append(z)
+    return np.array(kept)
+
+
+def get_reference_altitude(files, decimals=ALTITUDE_DECIMALS):
+    """Rounded altitude grid of the first available dataset among `files`."""
+    for file in files:
+        try:
+            with xr.open_dataset(file) as ds:
+                if "altitude" in ds.coords:
+                    return _dedupe_levels(np.round(ds["altitude"].values, decimals))
+        except Exception:
+            continue
+    return None
+
+
+def regularize_altitude(
+    ds, ref_altitude=None, decimals=ALTITUDE_DECIMALS, rel_tol=ALTITUDE_REL_TOL
+):
+    """Snap the altitude coordinate onto a reference grid.
+
+    Consecutive files may have slightly different altitudes because of floating
+    point precision (e.g. 322.95605 vs 322.95654). Altitudes are rounded, and those
+    lying within `rel_tol` times the vertical step of a reference level are
+    replaced by that level. Levels outside the reference grid keep their rounded
+    value.
+    """
+    if "altitude" not in ds.coords or ds.sizes.get("altitude", 0) < 1:
+        return ds
+
+    altitude = ds["altitude"].values.astype(float)
+    new_altitude = np.round(altitude, decimals)
+
+    if ref_altitude is not None and len(ref_altitude) > 1:
+        ref = np.asarray(ref_altitude, dtype=float)
+        tol = rel_tol * np.median(np.diff(ref))
+        idx = np.clip(np.searchsorted(ref, altitude), 1, ref.size - 1)
+        nearest = np.where(
+            np.abs(altitude - ref[idx - 1]) <= np.abs(altitude - ref[idx]),
+            idx - 1,
+            idx,
+        )
+        close = np.abs(altitude - ref[nearest]) <= tol
+        new_altitude = np.where(close, ref[nearest], new_altitude)
+
+    ds = ds.assign_coords(
+        altitude=("altitude", new_altitude, ds["altitude"].attrs)
+    )
+
+    # a grid built from slightly shifted altitudes (e.g. an outer-joined climatology)
+    # collapses into duplicate levels: merge them, keeping the first valid value
+    if np.unique(new_altitude).size != new_altitude.size:
+        alt_vars = [v for v in ds.data_vars if "altitude" in ds[v].dims]
+        merged = ds[alt_vars].groupby("altitude").first(skipna=True, keep_attrs=True)
+        merged = merged.transpose(*ds.dims, missing_dims="ignore")
+        ds = xr.merge(
+            [ds.drop_vars(alt_vars).drop_duplicates("altitude"), merged],
+            combine_attrs="override",
+        )
+        ds["altitude"].attrs = merged["altitude"].attrs
+
+    return ds
 
 
 def compute_climatology(
@@ -60,6 +140,13 @@ def compute_climatology(
         )
 
         # ------------------------------------------------------------------
+        # reference vertical grid: first available day (rounded altitudes)
+        # ------------------------------------------------------------------
+        ref_files = ([clim_file] if clim_file.exists() else []) + station_files
+        ref_altitude = get_reference_altitude(ref_files)
+        snap_altitude = partial(regularize_altitude, ref_altitude=ref_altitude)
+
+        # ------------------------------------------------------------------
         # load raw profiles
         # ------------------------------------------------------------------
         ds = xr.open_mfdataset(
@@ -73,6 +160,7 @@ def compute_climatology(
             coords="minimal",
             combine="nested",
             compat="override",
+            preprocess=snap_altitude,
         )[vars].load()
 
         ds = ds.sortby("time").drop_duplicates("time", keep="last")
@@ -109,7 +197,7 @@ def compute_climatology(
         # ------------------------------------------------------------------
         if clim_file.exists():
             with xr.open_dataset(clim_file) as old_daily:
-                old_daily = old_daily.load()
+                old_daily = snap_altitude(old_daily.load())
 
             Dds = xr.concat([old_daily, new_daily], dim="time")
             Dds = Dds.sortby("time").drop_duplicates("time", keep="last")
