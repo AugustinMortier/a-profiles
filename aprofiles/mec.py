@@ -173,14 +173,14 @@ class MECData:
                         <td>0.68</td>
                         <td>1.04</td>
                         <td>0.58</td>
-                        <td>0.38</td>
+                        <td>0.37</td>
                     </tr>
                     <tr>
                         <td>Biomass burning</td>
                         <td>0.26</td>
                         <td>1.28</td>
                         <td>3.30</td>
-                        <td>0.68</td>
+                        <td>0.69</td>
                     </tr>
                     <tr>
                         <td>Volcanic ash</td>
