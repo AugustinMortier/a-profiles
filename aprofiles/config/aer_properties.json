@@ -2,7 +2,7 @@
     "dust": {
         "ref_index": {
             "real": 1.55,
-            "imag": 0.03
+            "imag": 0.0025
         },
         "vsd": {
             "mode_0": {
@@ -35,7 +35,7 @@
     "biomass_burning": {
         "ref_index": {
             "real": 1.47,
-            "imag": 0.000093
+            "imag": 0.00093
         },
         "vsd": {
             "mode_0": {
