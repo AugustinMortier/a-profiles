@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.5
+Dec 4, 2026
+
+- Update aerosol properties configuration file to match [Dubovik et al., 2002](https://journals.ametsoc.org/view/journals/atsc/59/3/1520-0469_2002_059_0590_voaaop_2.0.co_2.xml)
+
 ## 0.17.4
 Dec 3, 2026
 
