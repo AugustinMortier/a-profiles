@@ -90,7 +90,7 @@ def workflow(path, instruments_types, base_dir, CFG, verbose=False):
                         "use_cfg": True,
                         "cfg": {
                             "data": aer_ifs[station_id]["data"],
-                            "use_default": "False",
+                            "use_default": False,
                             "attributes": aer_ifs["attributes"],
                             "path": cfg_path,
                         },
@@ -102,7 +102,7 @@ def workflow(path, instruments_types, base_dir, CFG, verbose=False):
                         var_apriori: aer_ifs["attributes"]["default"][var_apriori],
                         "use_cfg": True,
                         "cfg": {
-                            "use_default": "True",
+                            "use_default": True,
                             "attributes": aer_ifs["attributes"],
                             "path": cfg_path,
                         },

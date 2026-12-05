@@ -1,3 +1,5 @@
+import json
+
 import aprofiles as apro
 import pytest
 import xarray as xr
@@ -190,6 +192,21 @@ class TestProfilesData:
         subtime_profiles.inversion(method="backward")
         assert np.isnan(subtime_profiles.data.z_ref.data).all()
         assert np.isnan(subtime_profiles.data.extinction.data).all()
+
+    @pytest.mark.parametrize("use_default", [True, False])
+    def test_inversion_config_provenance(self, subtime_profiles, monkeypatch, use_default):
+        monkeypatch.setattr(apro.retrieval.extinction, "get_iref", lambda *args: None)
+        config = {"use_default": use_default, "attributes": {"mec": None}}
+        subtime_profiles.inversion(
+            method="backward",
+            mass_conc=False,
+            apriori={"lr": 50.0, "use_cfg": True, "cfg": config},
+        )
+        assert json.loads(subtime_profiles.data.attrs["apriori_config"]) == config
+        assert "cfg" not in subtime_profiles.data.lidar_ratio.attrs
+
+        subtime_profiles.inversion(method="backward", mass_conc=False)
+        assert "apriori_config" not in subtime_profiles.data.attrs
 
     def test_plot(self, subtime_profiles):
         # data processing
