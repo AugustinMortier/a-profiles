@@ -1861,7 +1861,7 @@ After the convergence, the aerosol extinction is retrieved in the next upper lay
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A priori value to be used to constrain the inversion. Valid keys: ‘lr’ (Lidar Ratio, in sr), ‘aod’ (unitless), 'cfg' (path of config file).</p>
+                <p>A priori value to be used to constrain the inversion. Valid keys include ‘lr’ (Lidar Ratio, in sr), ‘aod’ (unitless), and 'cfg' (JSON-serializable configuration provenance).</p>
               </div>
             </td>
             <td>
@@ -2179,7 +2179,9 @@ After the convergence, the aerosol extinction is retrieved in the next upper lay
 <span class="normal">339</span>
 <span class="normal">340</span>
 <span class="normal">341</span>
-<span class="normal">342</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">inversion</span><span class="p">(</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">inversion</span><span class="p">(</span>
     <span class="n">profiles</span><span class="p">,</span>
     <span class="n">time_avg</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">zmin</span><span class="o">=</span><span class="mf">4000.0</span><span class="p">,</span>
@@ -2201,7 +2203,7 @@ After the convergence, the aerosol extinction is retrieved in the next upper lay
 <span class="sd">        min_snr (float, optional): Minimum SNR required at the reference altitude to be valid.</span>
 <span class="sd">        under_clouds (bool, optional): If True, and if the `ProfilesData` has a `cloud_base` variable (returned by the `clouds` method), forces the initialization altitude to be found below the first cloud detected in the profile.</span>
 <span class="sd">        method (str, optional): must be in [‘backward’, ‘forward’].</span>
-<span class="sd">        apriori (dict, optional): A priori value to be used to constrain the inversion. Valid keys: ‘lr’ (Lidar Ratio, in sr), ‘aod’ (unitless), 'cfg' (path of config file).</span>
+<span class="sd">        apriori (dict, optional): A priori value to be used to constrain the inversion. Valid keys include ‘lr’ (Lidar Ratio, in sr), ‘aod’ (unitless), and 'cfg' (JSON-serializable configuration provenance).</span>
 <span class="sd">        remove_outliers (bool, optional): Remove profiles considered as outliers based on aod calculation (AOD&lt;0, or AOD&gt;2).</span>
 <span class="sd">        verbose (bool, optional): verbose mode.</span>
 
@@ -2365,9 +2367,11 @@ After the convergence, the aerosol extinction is retrieved in the next upper lay
         <span class="p">}</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="s2">"cfg"</span> <span class="ow">in</span> <span class="n">apriori</span><span class="p">:</span>
-        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"lidar_ratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">lidar_ratio</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span>
-            <span class="p">{</span><span class="s2">"cfg"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">apriori</span><span class="p">[</span><span class="s2">"cfg"</span><span class="p">])}</span>
+        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"apriori_config"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+            <span class="n">apriori</span><span class="p">[</span><span class="s2">"cfg"</span><span class="p">],</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span>
         <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"apriori_config"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
     <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"z_ref"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">z_ref</span><span class="p">)</span>
     <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"z_ref"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">z_ref</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span>

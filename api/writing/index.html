@@ -999,6 +999,11 @@
 <h1 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h1>
 <p><span block_ center_ class="twemoji" display: font-size: style="&quot;text-align:" xx-large_><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6c-1.11 0-2 .89-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1.46 17.37v-2h-4v-1.99h4v-2l3 3zM13 9V3.5L18.5 9z"/></svg></span></p>
 <p>This module is used to write data from an instance of the <a href="../data_classes/#profilesdata"><code>ProfilesData</code></a> class as a NetCDF file.</p>
+<p>When a priori configuration provenance is provided, the global <code>apriori_config</code>
+attribute contains it as JSON. It describes the configuration used for the
+file's retrieval, including the lidar ratio and, when provided, the <code>ifs</code> MEC.
+It replaces the former <code>lidar_ratio:cfg</code> attribute. The configuration is assumed
+to be constant for the file.</p>
 
 
 <div class="doc doc-object doc-module">
