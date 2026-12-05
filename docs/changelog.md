@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.6
+Dec 5, 2026
+
+- Move a priori configuration provenance from `lidar_ratio:cfg` to the global `apriori_config` attribute, encoded as JSON, for both lidar ratio and `ifs` MEC.
+
 ## 0.17.5
 Dec 4, 2026
 

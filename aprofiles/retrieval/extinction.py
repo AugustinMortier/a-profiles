@@ -166,7 +166,7 @@ def inversion(
         min_snr (float, optional): Minimum SNR required at the reference altitude to be valid.
         under_clouds (bool, optional): If True, and if the `ProfilesData` has a `cloud_base` variable (returned by the `clouds` method), forces the initialization altitude to be found below the first cloud detected in the profile.
         method (str, optional): must be in [‘backward’, ‘forward’].
-        apriori (dict, optional): A priori value to be used to constrain the inversion. Valid keys: ‘lr’ (Lidar Ratio, in sr), ‘aod’ (unitless), 'cfg' (path of config file).
+        apriori (dict, optional): A priori value to be used to constrain the inversion. Valid keys include ‘lr’ (Lidar Ratio, in sr), ‘aod’ (unitless), and 'cfg' (JSON-serializable configuration provenance).
         remove_outliers (bool, optional): Remove profiles considered as outliers based on aod calculation (AOD<0, or AOD>2).
         verbose (bool, optional): verbose mode.
 
@@ -330,9 +330,11 @@ def inversion(
         }
     )
     if "cfg" in apriori:
-        profiles.data["lidar_ratio"] = profiles.data.lidar_ratio.assign_attrs(
-            {"cfg": str(apriori["cfg"])}
+        profiles.data.attrs["apriori_config"] = json.dumps(
+            apriori["cfg"], allow_nan=False
         )
+    else:
+        profiles.data.attrs.pop("apriori_config", None)
 
     profiles.data["z_ref"] = ("time", z_ref)
     profiles.data["z_ref"] = profiles.data.z_ref.assign_attrs(

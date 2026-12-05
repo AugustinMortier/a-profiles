@@ -1,6 +1,6 @@
 [project]
 name = "aprofiles"
-version = "0.17.5"
+version = "0.17.6"
 description = "Analysis of atmospheric profilers measurements"
 authors = [{ name = "augustinm", email = "augustinm@met.no" }]
 requires-python = ">=3.11,<3.14"
