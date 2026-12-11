@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.8
+Dec 11, 2026
+
+- Add `--stations` option to the `run` and `climatology` CLI commands to read the list of stations to be processed from an external JSON file. By default, `run` processes all available stations and `climatology` the stations having data for today.
+
 ## 0.17.7
 Dec 11, 2026
 

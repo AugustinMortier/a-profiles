@@ -70,6 +70,13 @@ def run(
     apriori_cfg: Path = typer.Option(
         "config", help="📂 Base path for a priori config file."
     ),
+    stations: Path = typer.Option(
+        None,
+        exists=True,
+        readable=True,
+        dir_okay=False,
+        help="📋 JSON file with the list of stations to be processed. Default: all available stations.",
+    ),
     update_data: bool = typer.Option(True, help="📈 Update data."),
     update_calendar: bool = typer.Option(True, help="🗓️ Update calendar."),
     update_map: bool = typer.Option(True, help="🗺️ Update map."),
@@ -108,7 +115,10 @@ def run(
     # read config file
     CFG = utils.config.read()
 
+    stations_id = utils.config.read_stations(stations) if stations is not None else None
+
     # insert apriori config path
+
     for instrument_type in CFG["parameters"]:
         apriori = CFG["parameters"][instrument_type]["inversion"]["apriori"]
         if "cfg" in apriori:
@@ -124,6 +134,12 @@ def run(
         # list all files in in directory
         datepath = Path(path_in, yyyy, mm, dd)
         onlyfiles = [str(e) for e in datepath.iterdir() if e.is_file()]
+        if stations_id is not None:
+            onlyfiles = [
+                file
+                for file in onlyfiles
+                if utils.config.station_id_from_filename(file) in stations_id
+            ]
 
         # data processing
         if update_data:
@@ -220,33 +236,40 @@ def climatology(
         writable=True,
         help="📂 Base path for output data.",
     ),
+    stations: Path = typer.Option(
+        None,
+        exists=True,
+        readable=True,
+        dir_okay=False,
+        help="📋 JSON file with the list of stations to be processed. Default: stations with data for today.",
+    ),
     progress_bar: bool = typer.Option(True, help="⌛ Show progress bar."),
 ):
     """
     compute climatology from daily AP files
     """
 
-    # get today's date
-    today = datetime.today()
-    yyyy = str(today.year)
-    mm = str(today.month).zfill(2)
-    dd = str(today.day).zfill(2)
-    datepath = Path(path_in, yyyy, mm, dd)
-    
     # progress bar
     disable_progress_bar = not progress_bar
     
     # read config file
     CFG = utils.config.read()
 
-    # list all files in out directory for today
-    onlyfiles = [str(e) for e in datepath.iterdir() if e.is_file()]
-    
-    # get station id from file name
-    stations_id = [
-        "-".join(onlyfile.split("/")[-1].split("AP_")[1].split("-", 5)[:5])
-        for onlyfile in onlyfiles
-    ]
+    if stations is not None:
+        stations_id = utils.config.read_stations(stations)
+    else:
+        # list all files in out directory for today
+        today = datetime.today()
+        yyyy = str(today.year)
+        mm = str(today.month).zfill(2)
+        dd = str(today.day).zfill(2)
+        datepath = Path(path_in, yyyy, mm, dd)
+        onlyfiles = [str(e) for e in datepath.iterdir() if e.is_file()]
+
+        # get station id from file name
+        stations_id = [
+            utils.config.station_id_from_filename(onlyfile) for onlyfile in onlyfiles
+        ]
     # exclude moving stations
     stations_id = [
         station

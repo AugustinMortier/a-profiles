@@ -125,3 +125,44 @@ def test_rebuild_uses_all_days_and_ignores_existing_climatology(tmp_path, monkey
         assert [str(t)[:10] for t in result.time.values] == [str(old_day), str(today)]
         assert result.altitude.values.tolist() == [100.0]
         np.testing.assert_allclose(result.extinction.values, [[3.0], [3.0]])
+
+
+def test_cli_uses_external_stations_list(tmp_path, monkeypatch):
+    import json
+
+    from typer.testing import CliRunner
+
+    from aprofiles.cli.apro import app
+
+    stations_file = tmp_path / "stations.json"
+    stations_file.write_text(json.dumps(["0-20000-0-01492-A", "0-20008-0-UGR-A"]))
+    processed = []
+    monkeypatch.setattr(
+        climatology,
+        "compute_climatology",
+        lambda path_in, path_out, station_id, **kwargs: processed.append(station_id),
+    )
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "climatology",
+            "--stations", str(stations_file),
+            "--path-in", str(tmp_path),
+            "--path-out", str(tmp_path),
+            "--no-progress-bar",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert processed == ["0-20000-0-01492-A", "0-20008-0-UGR-A"]
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["L2_0-20008-0-UGR_A20231107.nc", "AP_0-20008-0-UGR-A-2023-11-07.nc"],
+)
+def test_station_id_from_filename(filename):
+    from aprofiles.cli.utils.config import station_id_from_filename
+
+    assert station_id_from_filename(f"data/2023/11/07/{filename}") == "0-20008-0-UGR-A"

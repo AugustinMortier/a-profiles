@@ -80,6 +80,9 @@ apro run --help
 │                                                                       [default: data/v-profiles]                            │
 │ --apriori-cfg                                 PATH                    📂 Base path for a priori config file.                │
 │                                                                       [default: config]                                     │
+│ --stations                                    FILE                    📋 JSON file with the list of stations to be          │
+│                                                                       processed. Default: all available stations.           │
+│                                                                       [default: None]                                       │
 │ --update-data         --no-update-data                                📈 Update data. [default: update-data]                │
 │ --update-calendar     --no-update-calendar                            🗓️ Update calendar. [default: update-calendar]         │
 │ --update-map          --no-update-map                                 🗺️ Update map. [default: update-map]                   │
@@ -122,6 +125,16 @@ apro run --today --yesterday --instruments-type CHM15k
 apro run --from 2021-01-01 --to 2021-12-31 --no-update-data --no-update-map
 ```
 
+##### process a list of stations only
+
+The stations are listed in a JSON file (`<wigos_station_id>-<instrument_id>`),
+e.g. `aprofiles/cli/config/stations.json`. The same option is available for the
+`climatology` command.
+
+``` bash
+apro run --today --stations aprofiles/cli/config/stations.json
+```
+
 ##### use multiprocessing
 
 The data processing can be run in parallel by using the
@@ -158,6 +171,17 @@ type, independently of the aerosol filter.
 New days are merged into the existing climatology file. Use `--rebuild` to
 rewrite it from scratch from all available daily AP files (`--n-days` is then
 ignored).
+By default, the stations processed are the ones having data for today. Use
+`--stations` to provide an external JSON file listing the stations
+(`<wigos_station_id>-<instrument_id>`), e.g.
+[`aprofiles/cli/config/stations.json`](https://github.com/AugustinMortier/a-profiles/blob/master/aprofiles/cli/config/stations.json):
+
+``` json
+[
+    "0-20000-0-01492-A",
+    "0-20008-0-UGR-A"
+]
+```
 
 ``` bash
 apro climatology --help
@@ -181,6 +205,9 @@ apro climatology --help
 │                                                                    [default: 2]                                             │
 │ --path-in                                    PATH                  📂 Base path for input data. [default: data/v-profiles]  │
 │ --path-out                                   PATH                  📂 Base path for output data. [default: data/v-profiles] │
+│ --stations                                   FILE                  📋 JSON file with the list of stations to be processed.  │
+│                                                                    Default: stations with data for today.                   │
+│                                                                    [default: None]                                          │
 │ --progress-bar       --no-progress-bar                             ⌛ Show progress bar. [default: progress-bar]            │
 │ --help                                                             Show this message and exit.                              │
 ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
