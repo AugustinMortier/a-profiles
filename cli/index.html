@@ -1020,6 +1020,9 @@ required extras:</p>
 │<span class="w">                                                                       </span><span class="o">[</span>default:<span class="w"> </span>data/v-profiles<span class="o">]</span><span class="w">                            </span>│
 │<span class="w"> </span>--apriori-cfg<span class="w">                                 </span>PATH<span class="w">                    </span>📂<span class="w"> </span>Base<span class="w"> </span>path<span class="w"> </span><span class="k">for</span><span class="w"> </span>a<span class="w"> </span>priori<span class="w"> </span>config<span class="w"> </span>file.<span class="w">                </span>│
 │<span class="w">                                                                       </span><span class="o">[</span>default:<span class="w"> </span>config<span class="o">]</span><span class="w">                                     </span>│
+│<span class="w"> </span>--stations<span class="w">                                    </span>FILE<span class="w">                    </span>📋<span class="w"> </span>JSON<span class="w"> </span>file<span class="w"> </span>with<span class="w"> </span>the<span class="w"> </span>list<span class="w"> </span>of<span class="w"> </span>stations<span class="w"> </span>to<span class="w"> </span>be<span class="w">          </span>│
+│<span class="w">                                                                       </span>processed.<span class="w"> </span>Default:<span class="w"> </span>all<span class="w"> </span>available<span class="w"> </span>stations.<span class="w">           </span>│
+│<span class="w">                                                                       </span><span class="o">[</span>default:<span class="w"> </span>None<span class="o">]</span><span class="w">                                       </span>│
 │<span class="w"> </span>--update-data<span class="w">         </span>--no-update-data<span class="w">                                </span>📈<span class="w"> </span>Update<span class="w"> </span>data.<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>update-data<span class="o">]</span><span class="w">                </span>│
 │<span class="w"> </span>--update-calendar<span class="w">     </span>--no-update-calendar<span class="w">                            </span>🗓️<span class="w"> </span>Update<span class="w"> </span>calendar.<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>update-calendar<span class="o">]</span><span class="w">         </span>│
 │<span class="w"> </span>--update-map<span class="w">          </span>--no-update-map<span class="w">                                 </span>🗺️<span class="w"> </span>Update<span class="w"> </span>map.<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>update-map<span class="o">]</span><span class="w">                   </span>│
@@ -1043,6 +1046,12 @@ required extras:</p>
 </code></pre></div>
 <h5 id="update-only-calendar-files-for-2021">update only calendar files for 2021<a class="headerlink" href="#update-only-calendar-files-for-2021" title="Permanent link">&para;</a></h5>
 <div class="highlight"><pre><span></span><code>apro<span class="w"> </span>run<span class="w"> </span>--from<span class="w"> </span><span class="m">2021</span>-01-01<span class="w"> </span>--to<span class="w"> </span><span class="m">2021</span>-12-31<span class="w"> </span>--no-update-data<span class="w"> </span>--no-update-map
+</code></pre></div>
+<h5 id="process-a-list-of-stations-only">process a list of stations only<a class="headerlink" href="#process-a-list-of-stations-only" title="Permanent link">&para;</a></h5>
+<p>The stations are listed in a JSON file (<code>&lt;wigos_station_id&gt;-&lt;instrument_id&gt;</code>),
+e.g. <code>aprofiles/cli/config/stations.json</code>. The same option is available for the
+<code>climatology</code> command.</p>
+<div class="highlight"><pre><span></span><code>apro<span class="w"> </span>run<span class="w"> </span>--today<span class="w"> </span>--stations<span class="w"> </span>aprofiles/cli/config/stations.json
 </code></pre></div>
 <h5 id="use-multiprocessing">use multiprocessing<a class="headerlink" href="#use-multiprocessing" title="Permanent link">&para;</a></h5>
 <p>The data processing can be run in parallel by using the
@@ -1071,7 +1080,16 @@ Daily climatology files also contain the input <code>mec</code> values for each 
 type, independently of the aerosol filter.
 New days are merged into the existing climatology file. Use <code>--rebuild</code> to
 rewrite it from scratch from all available daily AP files (<code>--n-days</code> is then
-ignored).</p>
+ignored).
+By default, the stations processed are the ones having data for today. Use
+<code>--stations</code> to provide an external JSON file listing the stations
+(<code>&lt;wigos_station_id&gt;-&lt;instrument_id&gt;</code>), e.g.
+<a href="https://github.com/AugustinMortier/a-profiles/blob/master/aprofiles/cli/config/stations.json"><code>aprofiles/cli/config/stations.json</code></a>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">    </span><span class="s2">"0-20000-0-01492-A"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"0-20008-0-UGR-A"</span>
+<span class="p">]</span>
+</code></pre></div>
 <div class="highlight"><pre><span></span><code>apro<span class="w"> </span>climatology<span class="w"> </span>--help
 
 <span class="w"> </span>Usage:<span class="w"> </span>apro<span class="w"> </span>climatology<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w">                                                                                             </span>
@@ -1093,6 +1111,9 @@ ignored).</p>
 │<span class="w">                                                                    </span><span class="o">[</span>default:<span class="w"> </span><span class="m">2</span><span class="o">]</span><span class="w">                                             </span>│
 │<span class="w"> </span>--path-in<span class="w">                                    </span>PATH<span class="w">                  </span>📂<span class="w"> </span>Base<span class="w"> </span>path<span class="w"> </span><span class="k">for</span><span class="w"> </span>input<span class="w"> </span>data.<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>data/v-profiles<span class="o">]</span><span class="w">  </span>│
 │<span class="w"> </span>--path-out<span class="w">                                   </span>PATH<span class="w">                  </span>📂<span class="w"> </span>Base<span class="w"> </span>path<span class="w"> </span><span class="k">for</span><span class="w"> </span>output<span class="w"> </span>data.<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>data/v-profiles<span class="o">]</span><span class="w"> </span>│
+│<span class="w"> </span>--stations<span class="w">                                   </span>FILE<span class="w">                  </span>📋<span class="w"> </span>JSON<span class="w"> </span>file<span class="w"> </span>with<span class="w"> </span>the<span class="w"> </span>list<span class="w"> </span>of<span class="w"> </span>stations<span class="w"> </span>to<span class="w"> </span>be<span class="w"> </span>processed.<span class="w">  </span>│
+│<span class="w">                                                                    </span>Default:<span class="w"> </span>stations<span class="w"> </span>with<span class="w"> </span>data<span class="w"> </span><span class="k">for</span><span class="w"> </span>today.<span class="w">                   </span>│
+│<span class="w">                                                                    </span><span class="o">[</span>default:<span class="w"> </span>None<span class="o">]</span><span class="w">                                          </span>│
 │<span class="w"> </span>--progress-bar<span class="w">       </span>--no-progress-bar<span class="w">                             </span>⌛<span class="w"> </span>Show<span class="w"> </span>progress<span class="w"> </span>bar.<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>progress-bar<span class="o">]</span><span class="w">            </span>│
 │<span class="w"> </span>--help<span class="w">                                                             </span>Show<span class="w"> </span>this<span class="w"> </span>message<span class="w"> </span>and<span class="w"> </span>exit.<span class="w">                              </span>│
 ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
