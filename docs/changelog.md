@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.17.7
+Dec 11, 2026
+
+- Add `mass_concentration` to L2B files, derived from `extinction` and the `ifs` MEC. The MEC used is written in the `apriori_variable` / `apriori_value` attributes, as done for the lidar ratio in `extinction`.
+
 ## 0.17.6
 Dec 5, 2026
 
