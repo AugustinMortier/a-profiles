@@ -2538,7 +2538,7 @@ extinction profiles for given aerosol types.</p>
 <p>Forward inversion
 <div class="highlight"><pre><span></span><code><span class="c1"># aerosol inversion</span>
 <span class="n">profiles</span><span class="o">.</span><span class="n">inversion</span><span class="p">(</span>
-    <span class="n">zmin</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">zmax</span><span class="o">=</span><span class="mi">6000</span><span class="p">,</span> <span class="n">remove_outliers</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'forward'</span><span class="p">,</span> 
+    <span class="n">zmin</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">zmax</span><span class="o">=</span><span class="mi">6000</span><span class="p">,</span> <span class="n">remove_outliers</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'forward'</span><span class="p">,</span>
     <span class="n">method_mass_conc</span><span class="o">=</span><span class="s1">'mortier_2013'</span>
 <span class="p">)</span>
 <span class="c1"># plot mass concentration profiles for urban particles</span>
@@ -2641,7 +2641,23 @@ extinction profiles for given aerosol types.</p>
 <span class="normal">100</span>
 <span class="normal">101</span>
 <span class="normal">102</span>
-<span class="normal">103</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">concentration_profiles</span><span class="p">(</span><span class="n">profiles</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">apriori</span><span class="p">):</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">concentration_profiles</span><span class="p">(</span><span class="n">profiles</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">apriori</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Calculates Mass concentration profiles for different aerosol types</span>
 
 <span class="sd">    Args:</span>
@@ -2671,7 +2687,7 @@ extinction profiles for given aerosol types.</p>
 <span class="sd">        ```python</span>
 <span class="sd">        # aerosol inversion</span>
 <span class="sd">        profiles.inversion(</span>
-<span class="sd">            zmin=4000, zmax=6000, remove_outliers=False, method='forward', </span>
+<span class="sd">            zmin=4000, zmax=6000, remove_outliers=False, method='forward',</span>
 <span class="sd">            method_mass_conc='mortier_2013'</span>
 <span class="sd">        )</span>
 <span class="sd">        # plot mass concentration profiles for urban particles</span>
@@ -2682,7 +2698,7 @@ extinction profiles for given aerosol types.</p>
 <span class="sd">    """</span>
 
     <span class="c1"># read aer_properties.json files</span>
-    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span><span class="s1">'..'</span><span class="p">,</span><span class="s1">'config'</span><span class="p">,</span><span class="s1">'aer_properties.json'</span><span class="p">))</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="s2">".."</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"aer_properties.json"</span><span class="p">))</span>
     <span class="n">aer_properties</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
     <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
     <span class="c1"># check if the aer_type exist in the json file</span>
@@ -2698,40 +2714,56 @@ extinction profiles for given aerosol types.</p>
         <span class="n">mec</span> <span class="o">=</span> <span class="n">apro</span><span class="o">.</span><span class="n">mec</span><span class="o">.</span><span class="n">MECData</span><span class="p">(</span><span class="n">aer_type</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
 
         <span class="c1"># compute mass_concentration profile. Use extinction as base.</span>
-        <span class="n">mass_concentration</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">extinction</span> <span class="o">*</span> <span class="mf">1e-3</span> <span class="c1">#conversion from km-1 to m-1</span>
+        <span class="n">mass_concentration</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">extinction</span> <span class="o">*</span> <span class="mf">1e-3</span>
+        <span class="p">)</span>  <span class="c1"># conversion from km-1 to m-1</span>
         <span class="c1"># mass_concentration = copy.deepcopy(profiles.data.extinction)</span>
         <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">mass_concentration</span><span class="p">,</span> <span class="n">mec</span><span class="o">.</span><span class="n">mec</span><span class="p">)</span>
         <span class="c1"># # conversion from g.m-3 to µg.m-3</span>
         <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span> <span class="o">*</span> <span class="mf">1e6</span>
 
         <span class="c1"># creates dataset with a dataarray for each aer_type</span>
-        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="s1">'time'</span><span class="p">,</span> <span class="s1">'altitude'</span><span class="p">),</span> <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
-        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">({</span>
-            <span class="s1">'long_name'</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Mass concentration [</span><span class="si">{</span><span class="n">aer_type</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'_'</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">)</span><span class="si">}</span><span class="s2"> particles]"</span><span class="p">,</span>
-            <span class="s1">'units'</span><span class="p">:</span> <span class="s1">'µg.m-3'</span><span class="p">,</span>
-            <span class="s1">'mec'</span><span class="p">:</span> <span class="n">mec</span><span class="o">.</span><span class="n">mec</span><span class="p">,</span>
-        <span class="p">})</span>
+        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">),</span>
+            <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">]</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"long_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Mass concentration [</span><span class="si">{</span><span class="n">aer_type</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'_'</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">)</span><span class="si">}</span><span class="s2"> particles]"</span><span class="p">,</span>
+                <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"µg.m-3"</span><span class="p">,</span>
+                <span class="s2">"mec"</span><span class="p">:</span> <span class="n">mec</span><span class="o">.</span><span class="n">mec</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
 
     <span class="c1"># add ifs mec</span>
     <span class="k">if</span> <span class="n">apriori</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mec"</span><span class="p">):</span>
         <span class="n">aer_type</span> <span class="o">=</span> <span class="s2">"ifs"</span>
         <span class="c1"># compute mass_concentration profile. Use extinction as base.</span>
-        <span class="n">mass_concentration</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">extinction</span> <span class="o">*</span> <span class="mf">1e-3</span> <span class="c1">#conversion from km-1 to m-1</span>
+        <span class="n">mass_concentration</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">extinction</span> <span class="o">*</span> <span class="mf">1e-3</span>
+        <span class="p">)</span>  <span class="c1"># conversion from km-1 to m-1</span>
         <span class="c1"># mass_concentration = copy.deepcopy(profiles.data.extinction)</span>
         <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">mass_concentration</span><span class="p">,</span> <span class="n">apriori</span><span class="p">[</span><span class="s2">"mec"</span><span class="p">])</span>
         <span class="c1"># # conversion from g.m-3 to µg.m-3</span>
         <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span> <span class="o">*</span> <span class="mf">1e6</span>
 
         <span class="c1"># creates dataset with a dataarray for each aer_type</span>
-        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="s1">'time'</span><span class="p">,</span> <span class="s1">'altitude'</span><span class="p">),</span> <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
-        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">({</span>
-            <span class="s1">'long_name'</span><span class="p">:</span> <span class="s2">"Mass concentration"</span><span class="p">,</span>
-            <span class="s1">'units'</span><span class="p">:</span> <span class="s1">'µg.m-3'</span><span class="p">,</span>
-            <span class="s1">'mec'</span><span class="p">:</span> <span class="n">apriori</span><span class="p">[</span><span class="s2">"mec"</span><span class="p">],</span>
-            <span class="s1">'apriori_variable'</span><span class="p">:</span> <span class="s1">'mec'</span><span class="p">,</span>
-            <span class="s1">'apriori_value'</span><span class="p">:</span> <span class="n">apriori</span><span class="p">[</span><span class="s2">"mec"</span><span class="p">],</span>
-            <span class="s1">'apriori_units'</span><span class="p">:</span> <span class="s1">'m2.g-1'</span><span class="p">,</span>
-        <span class="p">})</span>
+        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">),</span>
+            <span class="n">mass_concentration</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profiles</span><span class="o">.</span><span class="n">data</span><span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"mass_concentration:</span><span class="si">{</span><span class="n">aer_type</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">]</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"Mass concentration"</span><span class="p">,</span>
+                <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"µg.m-3"</span><span class="p">,</span>
+                <span class="s2">"mec"</span><span class="p">:</span> <span class="n">apriori</span><span class="p">[</span><span class="s2">"mec"</span><span class="p">],</span>
+                <span class="s2">"apriori_units"</span><span class="p">:</span> <span class="s2">"m2.g-1"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">profiles</span>
 </code></pre></div></td></tr></table></div>
