@@ -104,7 +104,7 @@ approach.](assets/images/forward.png)
 
 ### Concentration
 
-Aerosol mass concentration is calculated by [`inversion()`](api/data_classes.md#aprofiles.profiles.ProfilesData.inversion), if `mass_conc=True` (default), for different aerosol types when calculating the extinction profiles. Together with `extinction`, other variables are added to the instance of the [`ProfilesData`](api/data_classes.md#aprofiles.profiles.ProfilesData) class: `mass_concentration:[aer_type]`.
+Aerosol mass concentration is calculated by [`inversion()`](api/data_classes.md#aprofiles.profiles.ProfilesData.inversion), if `mass_conc=True` (default), for different aerosol types when calculating the extinction profiles. Together with `extinction`, other variables are added to the instance of the [`ProfilesData`](api/data_classes.md#aprofiles.profiles.ProfilesData) class: `mass_concentration:[aer_type]`. When writing an AP file, only the IFS-derived profile is included, under the variable name `mass_concentration`.
 
 
 ```python

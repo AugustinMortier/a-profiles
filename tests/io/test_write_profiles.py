@@ -36,6 +36,13 @@ def profiles():
 
 # test class
 def test_write(profiles, tmp_path):
+    ifs_mass_concentration = profiles.data["mass_concentration:ifs"]
+    assert ifs_mass_concentration.attrs["long_name"] == "Mass concentration"
+    assert ifs_mass_concentration.attrs["units"] == "µg.m-3"
+    assert ifs_mass_concentration.attrs["apriori_variable"] == "mec"
+    assert ifs_mass_concentration.attrs["apriori_value"] == pytest.approx(3.2)
+    assert ifs_mass_concentration.attrs["apriori_units"] == "m2.g-1"
+
     # call writing method
     write_profiles.write(profiles, tmp_path, verbose=False)
     path = tmp_path / "2021/09/09/AP_0-20000-0-01492-A-2021-09-09.nc"
@@ -44,4 +51,18 @@ def test_write(profiles, tmp_path):
         assert "cfg" not in ds.lidar_ratio.attrs
         assert ds.lidar_ratio.attrs["use_cfg"] == "True"
         assert float(ds.mec.sel(aer_type="ifs")) == pytest.approx(3.2)
+        assert "mass_concentration" in ds
+        assert not any(
+            name.startswith("mass_concentration:") for name in ds.data_vars
+        )
+        assert ds.mass_concentration.attrs["long_name"] == "Mass concentration"
+        assert ds.mass_concentration.attrs["units"] == "µg.m-3"
+        assert ds.mass_concentration.attrs["apriori_variable"] == "mec"
+        assert ds.mass_concentration.attrs["apriori_value"] == pytest.approx(3.2)
+        assert ds.mass_concentration.attrs["apriori_units"] == "m2.g-1"
+        np.testing.assert_allclose(
+            ds.mass_concentration.values,
+            profiles.data["mass_concentration:ifs"].sortby("time").values,
+            equal_nan=True,
+        )
 

@@ -81,7 +81,12 @@ def write(profiles, base_dir, verbose):
     for data_var in list(ds_towrite.data_vars):
         if "mass_concentration:" in data_var:
             mec[data_var.split(":")[1]] = ds[data_var].mec
-            ds_towrite = ds_towrite.drop(data_var)
+            if data_var == "mass_concentration:ifs":
+                ds_towrite = ds_towrite.rename(
+                    {data_var: "mass_concentration"}
+                )
+            else:
+                ds_towrite = ds_towrite.drop(data_var)
 
     # add mec as new dataarray
     ds_towrite["mec"] = xr.DataArray(

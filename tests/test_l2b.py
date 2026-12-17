@@ -1,6 +1,5 @@
 import numpy as np
 import pandas as pd
-import pytest
 import xarray as xr
 
 from aprofiles.cli.utils import l2b
@@ -11,6 +10,17 @@ def _ap_dataset(aer_types, mecs):
         {
             "extinction": (("time", "altitude"), np.array([[0.1, 0.2], [0.3, np.nan]])),
             "mec": xr.DataArray(mecs, dims="aer_type", attrs={"wavelength": 1064.0}),
+            "mass_concentration": (
+                ("time", "altitude"),
+                np.array([[11.0, 22.0], [33.0, np.nan]]),
+                {
+                    "long_name": "Mass concentration",
+                    "units": "µg.m-3",
+                    "apriori_variable": "mec",
+                    "apriori_value": 2.0,
+                    "apriori_units": "m2.g-1",
+                },
+            ),
         },
         coords={
             "time": pd.date_range("2026-12-11", periods=2, freq="5min"),
@@ -21,7 +31,7 @@ def _ap_dataset(aer_types, mecs):
     )
 
 
-def test_make_files_adds_ifs_mass_concentration(tmp_path, monkeypatch):
+def test_make_files_preserves_mass_concentration(tmp_path, monkeypatch):
     # make_files writes a temporary file in the working directory before renaming it
     monkeypatch.chdir(tmp_path)
     path_in = tmp_path / "in"
@@ -35,12 +45,9 @@ def test_make_files_adds_ifs_mass_concentration(tmp_path, monkeypatch):
     (out_file,) = list(path_out.glob("L2B_*.nc"))
     with xr.open_dataset(out_file) as ds:
         mass_conc = ds.mass_concentration
-        np.testing.assert_allclose(mass_conc.values, [[50.0, 100.0], [150.0, np.nan]])
+        np.testing.assert_allclose(mass_conc.values, [[11.0, 22.0], [33.0, np.nan]])
+        assert mass_conc.attrs["long_name"] == "Mass concentration"
         assert mass_conc.attrs["units"] == "µg.m-3"
         assert mass_conc.attrs["apriori_variable"] == "mec"
-        assert mass_conc.attrs["apriori_value"] == pytest.approx(2.0)
-
-
-def test_mass_concentration_skipped_without_ifs_mec():
-    ds = l2b.add_mass_concentration(_ap_dataset(["dust"], [0.5]))
-    assert "mass_concentration" not in ds
+        assert mass_conc.attrs["apriori_value"] == 2.0
+        assert mass_conc.attrs["apriori_units"] == "m2.g-1"

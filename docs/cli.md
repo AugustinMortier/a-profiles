@@ -162,6 +162,9 @@ apro l2b --help
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
+L2B files retain the `mass_concentration` profile provided by the AP file,
+including its MEC provenance attributes.
+
 ### `climatology` command
 
 The aerosol filter includes profiles with `retrieval_scene <= 1` when
