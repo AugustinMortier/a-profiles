@@ -2,6 +2,12 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+
+## 0.18.1
+Dec 17, 2026
+
+- Clean up `mass_concentration` attributes.
+  
 ## 0.18.0
 Dec 17, 2026
 
