@@ -1163,7 +1163,7 @@ methods have been implemented and can be used in this module.</p>
 <p><img alt="Aerosol extinction profiles retrieved with an iterative forward
 approach." src="../assets/images/forward.png" /></p>
 <h3 id="concentration">Concentration<a class="headerlink" href="#concentration" title="Permanent link">&para;</a></h3>
-<p>Aerosol mass concentration is calculated by <a href="../api/data_classes/#aprofiles.profiles.ProfilesData.inversion"><code>inversion()</code></a>, if <code>mass_conc=True</code> (default), for different aerosol types when calculating the extinction profiles. Together with <code>extinction</code>, other variables are added to the instance of the <a href="../api/data_classes/#aprofiles.profiles.ProfilesData"><code>ProfilesData</code></a> class: <code>mass_concentration:[aer_type]</code>.</p>
+<p>Aerosol mass concentration is calculated by <a href="../api/data_classes/#aprofiles.profiles.ProfilesData.inversion"><code>inversion()</code></a>, if <code>mass_conc=True</code> (default), for different aerosol types when calculating the extinction profiles. Together with <code>extinction</code>, other variables are added to the instance of the <a href="../api/data_classes/#aprofiles.profiles.ProfilesData"><code>ProfilesData</code></a> class: <code>mass_concentration:[aer_type]</code>. When writing an AP file, only the IFS-derived profile is included, under the variable name <code>mass_concentration</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">aprofiles</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">apro</span>
 
 <span class="c1"># read some data</span>
