@@ -38,7 +38,7 @@ def concentration_profiles(profiles, method, apriori):
         ```python
         # aerosol inversion
         profiles.inversion(
-            zmin=4000, zmax=6000, remove_outliers=False, method='forward', 
+            zmin=4000, zmax=6000, remove_outliers=False, method='forward',
             method_mass_conc='mortier_2013'
         )
         # plot mass concentration profiles for urban particles
@@ -49,7 +49,7 @@ def concentration_profiles(profiles, method, apriori):
     """
 
     # read aer_properties.json files
-    f = open(Path(Path(__file__).parent,'..','config','aer_properties.json'))
+    f = open(Path(Path(__file__).parent, "..", "config", "aer_properties.json"))
     aer_properties = json.load(f)
     f.close()
     # check if the aer_type exist in the json file
@@ -65,41 +65,57 @@ def concentration_profiles(profiles, method, apriori):
         mec = apro.mec.MECData(aer_type, wavelength, method)
 
         # compute mass_concentration profile. Use extinction as base.
-        mass_concentration = profiles.data.extinction * 1e-3 #conversion from km-1 to m-1
+        mass_concentration = (
+            profiles.data.extinction * 1e-3
+        )  # conversion from km-1 to m-1
         # mass_concentration = copy.deepcopy(profiles.data.extinction)
         mass_concentration.data = np.divide(mass_concentration, mec.mec)
         # # conversion from g.m-3 to µg.m-3
         mass_concentration.data = mass_concentration.data * 1e6
 
         # creates dataset with a dataarray for each aer_type
-        profiles.data[f"mass_concentration:{aer_type}"] = (('time', 'altitude'), mass_concentration.data)
-        profiles.data[f"mass_concentration:{aer_type}"] = profiles.data[f"mass_concentration:{aer_type}"].assign_attrs({
-            'long_name': f"Mass concentration [{aer_type.replace('_', ' ')} particles]",
-            'units': 'µg.m-3',
-            'mec': mec.mec,
-        })
-    
+        profiles.data[f"mass_concentration:{aer_type}"] = (
+            ("time", "altitude"),
+            mass_concentration.data,
+        )
+        profiles.data[f"mass_concentration:{aer_type}"] = profiles.data[
+            f"mass_concentration:{aer_type}"
+        ].assign_attrs(
+            {
+                "long_name": f"Mass concentration [{aer_type.replace('_', ' ')} particles]",
+                "units": "µg.m-3",
+                "mec": mec.mec,
+            }
+        )
+
     # add ifs mec
     if apriori.get("mec"):
         aer_type = "ifs"
         # compute mass_concentration profile. Use extinction as base.
-        mass_concentration = profiles.data.extinction * 1e-3 #conversion from km-1 to m-1
+        mass_concentration = (
+            profiles.data.extinction * 1e-3
+        )  # conversion from km-1 to m-1
         # mass_concentration = copy.deepcopy(profiles.data.extinction)
         mass_concentration.data = np.divide(mass_concentration, apriori["mec"])
         # # conversion from g.m-3 to µg.m-3
         mass_concentration.data = mass_concentration.data * 1e6
 
         # creates dataset with a dataarray for each aer_type
-        profiles.data[f"mass_concentration:{aer_type}"] = (('time', 'altitude'), mass_concentration.data)
-        profiles.data[f"mass_concentration:{aer_type}"] = profiles.data[f"mass_concentration:{aer_type}"].assign_attrs({
-            'long_name': "Mass concentration",
-            'units': 'µg.m-3',
-            'mec': apriori["mec"],
-            'apriori_variable': 'mec',
-            'apriori_value': apriori["mec"],
-            'apriori_units': 'm2.g-1',
-        })
-        
+        profiles.data[f"mass_concentration:{aer_type}"] = (
+            ("time", "altitude"),
+            mass_concentration.data,
+        )
+        profiles.data[f"mass_concentration:{aer_type}"] = profiles.data[
+            f"mass_concentration:{aer_type}"
+        ].assign_attrs(
+            {
+                "long_name": "Mass concentration",
+                "units": "µg.m-3",
+                "mec": apriori["mec"],
+                "apriori_units": "m2.g-1",
+            }
+        )
+
     return profiles
 
 
