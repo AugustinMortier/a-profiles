@@ -2,6 +2,11 @@
 
 :material-history:{ style="text-align: center; font-size: xx-large; display: block" }
 
+## 0.18.0
+Dec 17, 2026
+
+- Include the IFS-derived `mass_concentration` profile and MEC provenance attributes in AP files; L2B files now carry the AP variable through unchanged.
+
 ## 0.17.8
 Dec 11, 2026
 
